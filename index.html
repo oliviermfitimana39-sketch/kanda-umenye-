@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075bea">
+<title>KANDA UMENYE NEWS APP</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f6fc;color:#172033}
+header{background:linear-gradient(120deg,#075bea,#00a9ff);color:white;padding:25px 17px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:25px}
+header p{margin-bottom:0}
+.install{background:white;color:#075bea;border:0;padding:12px 18px;border-radius:9px;font-weight:bold;margin-top:15px}
+main{padding:16px}
+h2{font-size:19px}
+.post{background:white;border-radius:13px;padding:15px;margin:12px 0;box-shadow:0 2px 9px #0001}
+.post h3{margin:0 0 10px;color:#075bea}
+.post p{font-size:14px;line-height:1.6}
+.post a{color:#075bea;text-decoration:none;font-weight:bold}
+#status{color:#64748b;font-size:13px}
+footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>KANDA UMENYE 🌍</h1>
+<p>World News • Technology • Education • Rwanda</p>
+<button class="install" id="installBtn">⬇ INSTALL APP</button>
+</header>
+
+<main>
+<h2>📰 Latest News</h2>
+<p id="status">Loading latest news...</p>
+<div id="posts"></div>
+</main>
+
+<footer>
+© 2026 KANDA UMENYE NEWS
+</footer>
+
+<script>
+const BLOG="https://kandaumenye.blogspot.com";
+function renderPosts(data){
+ const posts=document.getElementById("posts");
+ const status=document.getElementById("status");
+ const entries=data.feed.entry||[];
+ status.textContent=entries.length+" latest articles";
+ posts.innerHTML="";
+ entries.forEach(entry=>{
+  const title=entry.title.$t;
+  const link=entry.link.find(x=>x.rel==="alternate").href;
+  const content=entry.summary?.$t||entry.content?.$t||"";
+  const temp=document.createElement("div");
+  temp.innerHTML=content;
+  const summary=(temp.textContent||"").slice(0,180);
+  const card=document.createElement("article");
+  card.className="post";
+  const h=document.createElement("h3");
+  h.textContent=title;
+  const p=document.createElement("p");
+  p.textContent=summary+"...";
+  const a=document.createElement("a");
+  a.href=link;
+  a.target="_blank";
+  a.rel="noopener";
+  a.textContent="Read full story →";
+  card.append(h,p,a);
+  posts.appendChild(card);
+ });
+}
+const script=document.createElement("script");
+script.src=BLOG+"/feeds/posts/default?alt=json-in-script&max-results=20&callback=renderPosts";
+script.onerror=()=>document.getElementById("status").textContent="Could not load news. Please refresh.";
+document.body.appendChild(script);
+
+let installPrompt;
+window.addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();
+ installPrompt=e;
+});
+document.getElementById("installBtn").onclick=async()=>{
+ if(installPrompt){
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null;
+ }else{
+  alert("Use your browser menu and choose Add to Home screen.");
+ }
+};
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(console.error);
+ });
+}
+</script>
+</body>
+  </html>
+  
